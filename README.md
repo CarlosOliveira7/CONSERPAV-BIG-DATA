@@ -10,7 +10,7 @@ Projeto desenvolvido nas disciplinas de Inteligência Artificial e Big Data e Ci
 | TED 01 | Prospecção, diagnóstico e seleção dos dados | `projeto/docs/TED01-BIG-DATA.pdf`, `projeto/docs/ted01-materia-IA.pdf`, `projeto/src/analise01.ipynb` |
 | TED 02 | Limpeza, saneamento e análise exploratória | `projeto/docs/TED-02-BIG-DATA.pdf`, `projeto/src/TED02.ipynb` |
 | TED 03 | Modelagem preditiva e Machine Learning | `projeto/src/TED03.ipynb`, `projeto/docs/TED3-ALEX-1.pdf` e gráficos em `projeto/data/` |
-| TED 04 | Integração, ética, LGPD e Data Storytelling | [Documento final](projeto/docs/TED4-ALEX-1.pdf), `projeto/src/TED04.ipynb` e `presentation/apresentacao-final.pdf` (e `.pptx`) |
+| TED 04 | Integração, ética, LGPD e Data Storytelling | [Documento final](projeto/docs/TED4-ALEX-1.pdf) e `projeto/src/TED04.ipynb` |
 
 ## Integrantes
 
@@ -49,11 +49,12 @@ O notebook da TED 02 documenta e executa a limpeza e a análise exploratória. A
 
 - Fonte original: [microdados RAIS e CAGED do MTE/PDET](https://www.gov.br/trabalho-e-emprego/pt-br/assuntos/estatisticas-trabalho/microdados-rais-e-caged).
 - Tabela harmonizada: [RAIS na Base dos Dados](https://basedosdados.org/dataset/3e7c4d58-96ba-448e-b053-d385a829ef00?table=86b69f96-0bfe-45da-833b-6edc9a0af213), processada pela Base dos Dados e acessível via BigQuery.
-- Os [termos da Base dos Dados](https://basedosdados.org/terms) remetem às condições de uso dos titulares dos dados. O aviso de licença no site do MTE se refere ao conteúdo do site. A equipe não confirmou uma licença específica que autorize redistribuir o CSV harmonizado deste recorte. Por isso, a versão final indica como obtê-lo na fonte e mantém o CSV fora da árvore publicada.
+- Os [termos da Base dos Dados](https://basedosdados.org/terms) remetem às condições de uso dos titulares dos dados. O aviso de licença no site do MTE se refere ao conteúdo do site. O CSV incluído é o recorte harmonizado usado nos experimentos. A disponibilização pública da fonte e os termos de uso são referências distintas. Consulte as condições da fonte antes de redistribuir o arquivo.
 
 ## Como obter os dados
 
-Execute a consulta no [BigQuery](https://console.cloud.google.com/bigquery) com um projeto habilitado:
+O recorte usado nos experimentos está em `projeto/data/base_de_dados.csv`.
+Para obter o recorte diretamente da fonte, execute a consulta no [BigQuery](https://console.cloud.google.com/bigquery) com um projeto habilitado:
 
 ```sql
 SELECT *
@@ -142,12 +143,10 @@ trabalhadores da Conserpav e credenciais ficam fora do Git. Consulte a seção 3
 ```
 CONSERPAV-BIG-DATA/
 ├── README.md
-├── presentation/
-│   ├── apresentacao-final.pdf
-│   └── apresentacao-final.pptx
 └── projeto/
     ├── requirements.txt
     ├── data/
+    │   ├── base_de_dados.csv
     │   ├── grafico_comparacao_metricas.png
     │   ├── grafico_real_vs_previsto.png
     │   ├── grafico_distribuicao_residuos.png
