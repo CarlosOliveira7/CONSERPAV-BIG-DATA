@@ -3,13 +3,14 @@
 Projeto desenvolvido nas disciplinas de Inteligência Artificial e Big Data e Ciência de Dados
 (Análise e Desenvolvimento de Sistemas, UniBalsas Centro Universitário).
 
-**Etapa atual:** TED 03 – Modelagem preditiva e Machine Learning (Documento Técnico v3.0).
+**Etapa atual:** TED 04 – Integração dos resultados, ética, LGPD e Data Storytelling (**versão final**, Documento Técnico v4.0).
 
 | Etapa | Tema | Material |
 |---|---|---|
 | TED 01 | Prospecção, diagnóstico e seleção dos dados | `projeto/docs/TED01-BIG-DATA.pdf`, `projeto/docs/ted01-materia-IA.pdf`, `projeto/src/analise01.ipynb` |
-| TED 02 | Limpeza, saneamento e análise exploratória | `projeto/docs/TED-02-BIG-DATA.pdf` |
-| TED 03 | Modelagem preditiva e Machine Learning | `projeto/src/TED03.ipynb` e gráficos em `projeto/data/` |
+| TED 02 | Limpeza, saneamento e análise exploratória | `projeto/docs/TED-02-BIG-DATA.pdf`, `projeto/src/TED02.ipynb` |
+| TED 03 | Modelagem preditiva e Machine Learning | `projeto/src/TED03.ipynb`, `projeto/docs/TED3-ALEX-1.pdf` e gráficos em `projeto/data/` |
+| TED 04 | Integração, ética, LGPD e Data Storytelling | [Documento final](projeto/docs/TED4-ALEX-1.pdf), `projeto/src/TED04.ipynb` e `presentation/apresentacao-final.pdf` (e `.pptx`) |
 
 ## Integrantes
 
@@ -41,47 +42,34 @@ e ausência), cálculo automático de pagamentos, histórico e previsão de cust
 | Formato | CSV (`projeto/data/base_de_dados.csv`, codificação latin-1) |
 | Tabela de origem | `basedosdados.br_me_rais.microdados_vinculos` |
 
-O arquivo do repositório já é o recorte do Maranhão. A limpeza da TED 02 (remoção de 12 colunas)
-é reproduzida no início do notebook da TED 03, então não há um segundo CSV tratado.
+O notebook da TED 02 documenta e executa a limpeza e a análise exploratória. As TEDs
+03 e 04 repetem a remoção das 12 colunas e aplicam os filtros próprios da modelagem.
 
-## Fonte dos dados
+## Fonte dos dados e condições de uso
 
-- **Fonte original (Ministério do Trabalho e Emprego):**
-  https://www.gov.br/trabalho-e-emprego/pt-br/assuntos/estatisticas-trabalho/microdados-rais-e-caged
-- **Acesso estruturado (Base dos Dados / BigQuery):**
-  https://basedosdados.org/dataset/3e7c4d58-96ba-448e-b053-d385a829ef00?table=86b69f96-0bfe-45da-833b-6edc9a0af213
-- **Recorte utilizado (Google Drive):**
-  https://drive.google.com/file/d/1mK4umhCU6nULcQEdCCYs7DxAyQH38HB2/view
-
-Os microdados da RAIS são dados públicos governamentais, não identificados, de livre acesso
-para fins estatísticos e de pesquisa. O tratamento e a disponibilização em tabelas são feitos
-pela Base dos Dados, cujas condições de uso constam na página do conjunto.
+- Fonte original: [microdados RAIS e CAGED do MTE/PDET](https://www.gov.br/trabalho-e-emprego/pt-br/assuntos/estatisticas-trabalho/microdados-rais-e-caged).
+- Tabela harmonizada: [RAIS na Base dos Dados](https://basedosdados.org/dataset/3e7c4d58-96ba-448e-b053-d385a829ef00?table=86b69f96-0bfe-45da-833b-6edc9a0af213), processada pela Base dos Dados e acessível via BigQuery.
+- Os [termos da Base dos Dados](https://basedosdados.org/terms) remetem às condições de uso dos titulares dos dados. O aviso de licença no site do MTE se refere ao conteúdo do site. A equipe não confirmou uma licença específica que autorize redistribuir o CSV harmonizado deste recorte. Por isso, a versão final indica como obtê-lo na fonte e mantém o CSV fora da árvore publicada.
 
 ## Como obter os dados
 
-**Opção 1 – Arquivo do repositório:** `projeto/data/base_de_dados.csv` já acompanha o projeto.
-
-**Opção 2 – Download direto:** baixe o CSV pelo link do Drive acima e salve em
-`projeto/data/base_de_dados.csv`.
-
-**Opção 3 – Reproduzir a consulta no BigQuery:**
-
-1. Acesse o console do BigQuery (https://console.cloud.google.com/bigquery) com uma conta Google
-   e crie um projeto gratuito.
-2. Execute a consulta abaixo:
+Execute a consulta no [BigQuery](https://console.cloud.google.com/bigquery) com um projeto habilitado:
 
 ```sql
 SELECT *
 FROM `basedosdados.br_me_rais.microdados_vinculos`
 WHERE ano = 2023
   AND sigla_uf = 'MA'
-  AND SUBSTR(cnae_2, 1, 2) IN ('41', '42', '43')
+  AND SUBSTR(CAST(cnae_2 AS STRING), 1, 2) IN ('41', '42', '43')
 ```
 
-3. Exporte o resultado em CSV e salve em `projeto/data/base_de_dados.csv`.
-
-**Opção 4 – Arquivos originais do MTE:** os microdados brutos também estão disponíveis
-no FTP do PDET, pela página da fonte original indicada acima.
+Exporte o resultado com cabeçalho para `projeto/data/base_de_dados.csv`. Os notebooks
+originais leem o CSV com codificação Latin-1. Se o arquivo exportado estiver em UTF-8 e
+contiver texto não ASCII, converta-o para Latin-1 antes de executar. Confira se o recorte
+tem 97.971 linhas e 67 colunas. O BigQuery pode retornar as linhas em outra ordem e a
+fonte pode revisar os dados. Uma nova extração pode alterar a divisão de treino e teste
+e, portanto, as métricas, mesmo com a mesma semente. Os microdados brutos também estão
+disponíveis pelo MTE/PDET no link acima.
 
 ## Como executar
 
@@ -91,12 +79,14 @@ Requer Python 3.10 ou superior (testado com 3.13).
 cd projeto
 pip install -r requirements.txt
 cd src
-jupyter notebook TED03.ipynb
+jupyter notebook
 ```
 
-O notebook lê `../data/base_de_dados.csv`, treina os modelos e regrava os três gráficos em
-`projeto/data/`. A execução completa leva cerca de 1 a 2 minutos. Todas as sementes
-aleatórias usam o valor 42, então os resultados são reproduzíveis.
+Abra e execute `TED02.ipynb` para conferir a limpeza, as estatísticas e os quatro gráficos
+exploratórios. Execute `TED03.ipynb` para treinar e avaliar os modelos e `TED04.ipynb` para
+repetir a análise de privacidade, testar a variável sexo e gerar as seis figuras finais.
+Os notebooks leem `../data/base_de_dados.csv`. As TEDs 03 e 04 usam semente 42 e gravam
+suas figuras em `projeto/data/`.
 
 O notebook `projeto/src/analise01.ipynb` reproduz a análise preliminar da TED 01
 (registros, nulos, duplicidades e estatísticas de remuneração e idade).
@@ -123,6 +113,13 @@ A validação cruzada de 5 partes deu R² médio de 0,482 (desvio de 0,017), sem
 sobreajuste relevante. O modelo erra mais nos salários altos (acima de R$ 5.000 o MAE é de
 R$ 2.967,36). A análise completa está no notebook e no Documento Técnico v3.0.
 
+**TED 04 (integração, ética e LGPD):** o modelo é uma referência salarial por função e perfil,
+não uma previsão do custo da Conserpav. Retirar a variável `sexo` quase não altera o desempenho
+(R² de 0,475 para 0,472; MAE de R$ 634,03 para R$ 634,95), e trocar apenas o código de sexo reduz a
+estimativa em R$ 308,48 em média, por isso a recomendação é excluí-la. Sem nomes, ainda há risco de
+reidentificação: 54,5% dos vínculos ficam únicos combinando sete atributos, e a base contém dados
+sensíveis (raça/cor e deficiência). A análise completa está em [documento final](projeto/docs/TED4-ALEX-1.pdf).
+
 ## Limitações
 
 A base registra vínculos formais e remuneração mensal média declarada anualmente. Ela não
@@ -132,23 +129,38 @@ obras da Conserpav. Por isso, o modelo da TED 03 é uma referência salarial por
 e não uma previsão do custo de mão de obra da empresa, que dependerá do histórico gerado pelo
 próprio sistema.
 
+## Ética, privacidade e LGPD
+
+O recorte da RAIS não traz nome nem CPF. A combinação de atributos pode, porém, tornar
+um vínculo único no recorte. A análise usa dados agregados nos materiais finais e
+trata raça/cor e informações sobre deficiência com cuidado adicional. Dados de
+trabalhadores da Conserpav e credenciais ficam fora do Git. Consulte a seção 38 do
+[documento final](projeto/docs/TED4-ALEX-1.pdf).
+
 ## Estrutura do repositório
 
 ```
 CONSERPAV-BIG-DATA/
 ├── README.md
+├── presentation/
+│   ├── apresentacao-final.pdf
+│   └── apresentacao-final.pptx
 └── projeto/
     ├── requirements.txt
     ├── data/
-    │   ├── base_de_dados.csv
     │   ├── grafico_comparacao_metricas.png
     │   ├── grafico_real_vs_previsto.png
-    │   └── grafico_distribuicao_residuos.png
+    │   ├── grafico_distribuicao_residuos.png
+    │   └── fig_*.png   (figuras da TED 04)
     ├── docs/
     │   ├── TED01-BIG-DATA.pdf
     │   ├── ted01-materia-IA.pdf
-    │   └── TED-02-BIG-DATA.pdf
+    │   ├── TED-02-BIG-DATA.pdf
+    │   ├── TED3-ALEX-1.pdf
+    │   └── TED4-ALEX-1.pdf
     └── src/
         ├── analise01.ipynb
-        └── TED03.ipynb
+        ├── TED02.ipynb
+        ├── TED03.ipynb
+        └── TED04.ipynb
 ```
